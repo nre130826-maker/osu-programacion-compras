@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OSU · Programación de compras</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="styles.css?v=2026-12-28b">
+<link rel="stylesheet" href="styles.css?v=2026-12-28c">
 </head>
 <body>
 <header class="top">
@@ -75,13 +75,13 @@
   <div class="btns"><button type="button" data-close>Cancelar</button><button class="primary">Quitar</button></div>
 </form></dialog>
 <dialog id="dCfg"><form class="dlg" id="fCfg">
-  <h3>Conexión con Apps Script</h3>
-  <label>URL de la aplicación web (termina en /exec)<input id="cUrl" type="url" required placeholder="https://script.google.com/macros/s/…/exec"></label>
+  <h3 id="cfgT">Conexión con Apps Script</h3>
+  <label id="cUrlL">URL de la aplicación web (termina en /exec)<input id="cUrl" type="url" required placeholder="https://script.google.com/macros/s/…/exec"></label>
   <label>Tu nombre (queda en cada cambio)<input id="cUser" required maxlength="60" autocomplete="name"></label>
   <p class="err" id="cErr"></p>
-  <div class="btns"><button type="button" data-close>Cancelar</button><button class="primary">Guardar y conectar</button></div>
+  <div class="btns"><button type="button" data-close>Cancelar</button><button class="primary">Guardar</button></div>
 </form></dialog>
 <div class="toast" id="toast" role="status"></div>
-<script src="app.js?v=2026-12-28b"></script>
+<script src="app.js?v=2026-12-28c"></script>
 </body>
 </html>

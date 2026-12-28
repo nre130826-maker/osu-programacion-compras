@@ -1,7 +1,10 @@
 /* OSU · Programación de compras — VISUALIZACIÓN (GitHub Pages)
  * El cerebro es un Apps Script: aquí solo se muestran los datos y se envían las acciones.
- * No hay datos ni enlaces en este código: la conexión se guarda en cada navegador (⚙). */
+ * No hay datos en este código. */
 {
+// Dirección del cerebro (URL /exec del Apps Script). Con ella, todos los computadores se conectan solos.
+const CEREBRO = '';
+
 const AREAS = [['', 'Todas'], ['Salas', 'Salas'], ['Colchones', 'Colchones'], ['Base camas y cabeceros', 'Base camas'], ['Espumas', 'Espumas'], ['PTO', 'PTO']];
 const SIT = { pend: ['Por programar', 'info'], parcial: ['Parcial', 'warn'], prog: ['Programada', 'info'], late: ['Atrasada', 'bad'], got: ['Llegó, sin firma', 'warn'], done: ['Entregada', 'ok'], anul: ['Anulada', ''] };
 const PL = { pend: 'por programar', parcial: 'parciales', prog: 'programadas', late: 'atrasadas', got: 'llegaron, sin firma', done: 'entregadas' };
@@ -28,7 +31,7 @@ let ctx = null, busy = false, drag = null;
 
 // ───────── Conexión con el cerebro ─────────
 const ls = { get: (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } } };
-const cfg = { url: ls.get('cp_url'), user: ls.get('cp_user') || ls.get('osu_user') };
+const cfg = { url: CEREBRO || ls.get('cp_url'), user: ls.get('cp_user') || ls.get('osu_user') };
 async function api(accion, x = {}, c = cfg) {
   let r; // text/plain evita la verificación previa de CORS, que Apps Script no soporta
   try { r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...x, accion, usuario: c.user }) }); }
@@ -227,12 +230,12 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('pres').
 // ───────── Arranque ─────────
 const quieto = () => !busy && !drag && !document.querySelector('dialog[open]') && !document.hidden;
 setInterval(() => quieto() && S.loaded && load(true), 5 * 60e3);
-function openCfg() { $('cUrl').value = cfg.url; $('cUser').value = cfg.user; $('cErr').textContent = ''; $('dCfg').showModal(); }
+function openCfg() { $('cUrlL').hidden = !!CEREBRO; $('cfgT').textContent = CEREBRO ? 'Tu nombre' : 'Conexión con Apps Script'; $('cUrl').value = cfg.url; $('cUser').value = cfg.user; $('cErr').textContent = ''; $('dCfg').showModal(); }
 $('fCfg').onsubmit = async (e) => {
   e.preventDefault(); const c = { url: $('cUrl').value.trim(), user: $('cUser').value.trim() };
   if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(c.url)) { $('cErr').textContent = 'La URL debe empezar por https://script.google.com y terminar en /exec.'; return; }
   if (busy) return; busy = true; turno++; document.body.classList.add('busy');
-  try { const d = await api('datos', {}, c); Object.assign(cfg, c); ls.set('cp_url', c.url); ls.set('cp_user', c.user); aplicar(d); $('dCfg').close(); toast('Conectado'); }
+  try { const d = await api('datos', {}, c); Object.assign(cfg, c); if (!CEREBRO) ls.set('cp_url', c.url); ls.set('cp_user', c.user); aplicar(d); $('dCfg').close(); toast('Conectado'); }
   catch (err) { $('cErr').textContent = err.message; }
   finally { busy = false; document.body.classList.remove('busy'); render(); }
 };
