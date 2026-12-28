@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSU · Programación de compras</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="styles.css?v=2026-12-28a">
+</head>
+<body>
+<header class="top">
+  <div class="brand">OSU <span>· Programación de compras</span></div>
+  <nav class="tabs" id="tabs" aria-label="Área"></nav>
+  <div class="week" id="weekNav">
+    <button id="prev" aria-label="Anterior">‹</button><span id="lbl"></span><button id="next" aria-label="Siguiente">›</button><button id="hoy">Hoy</button>
+  </div>
+  <div class="actions">
+    <span class="badge" id="conn" role="status">Conectando…</span>
+    <button id="reload" title="Volver a leer la hoja" aria-label="Recargar">↻</button>
+    <button id="vCal">Calendario</button>
+    <button id="vCtl">Control <b class="num" id="ctlN" hidden></b></button>
+    <button id="btnCfg" title="Conexión" aria-label="Conexión">⚙</button>
+  </div>
+</header>
+<section class="capbar" id="kpis" aria-label="Resumen"></section>
+<div class="notice" id="notice" role="alert" hidden><span id="noticeT"></span><button id="retry">Reintentar</button></div>
+
+<main>
+  <div class="layout" id="calView">
+    <aside class="orders">
+      <div class="orders-head">
+        <h2>Compras por programar <small id="pendN"></small></h2>
+        <input id="q" type="search" placeholder="Buscar insumo, pedido o proveedor…" aria-label="Buscar por programar">
+        <select id="fProv" aria-label="Proveedor"></select>
+        <label class="chk"><input type="checkbox" id="onlyFree" checked> Solo sin programar</label>
+      </div>
+      <div class="bulk" id="bulk" hidden><b id="bulkN"></b><button id="bulkClear">Limpiar</button><button class="primary" id="bulkGo">Programar</button></div>
+      <div class="list" id="list"></div>
+    </aside>
+    <section>
+      <div class="tools">
+        <div class="psearch"><input id="pq" type="search" autocomplete="off" placeholder="Buscar en lo programado: insumo, pedido o proveedor…" aria-label="Buscar en lo programado"><div class="presults" id="pres" hidden></div></div>
+        <div class="seg" id="seg"><button data-m="semana">Semana</button><button data-m="mes">Mes</button></div>
+      </div>
+      <div id="cal"></div>
+    </section>
+  </div>
+  <div class="control" id="ctlView" hidden>
+    <div class="ctools"><input id="cq" type="search" placeholder="Buscar insumo, pedido o proveedor…" aria-label="Buscar en el control"><select id="cSit" aria-label="Situación"></select><span id="cN"></span></div>
+    <div class="tw"><table><thead><tr><th>Situación</th><th>Insumo</th><th>Área</th><th>Proveedor</th><th>Solicitado</th><th>Cantidad</th><th>Programado</th><th></th></tr></thead><tbody id="cBody"></tbody></table></div>
+    <button class="more" id="cMore" hidden>Mostrar más</button>
+  </div>
+</main>
+
+<dialog id="dProg"><form class="dlg" id="fProg">
+  <h3 id="dT"></h3><p id="dS"></p><p id="dWarn"></p>
+  <div class="two">
+    <label>Día acordado de llegada<input type="date" id="dFecha" required></label>
+    <label id="dCantL"><span id="dCantT">Cantidad</span><input type="number" id="dCant" min="0" step="any" inputmode="decimal"></label>
+  </div>
+  <label>Proveedor<input id="dProv" list="provs" autocomplete="off" maxlength="80"></label><datalist id="provs"></datalist>
+  <label>Lo hablado con el proveedor (opcional)<input id="dNota" maxlength="300" placeholder="Ej.: confirma el viernes, se paga contra entrega"></label>
+  <p class="err" id="dErr"></p>
+  <div class="btns"><button type="button" data-close>Cancelar</button><button class="primary" id="dOk">Programar</button></div>
+</form></dialog>
+<dialog id="dGot"><form class="dlg" id="fGot">
+  <h3>¿Cuánto llegó?</h3><p id="gS"></p>
+  <label id="gL"><span id="gT">Cantidad que llegó</span><input type="number" id="gCant" min="0" step="any" inputmode="decimal"></label>
+  <label class="chk"><input type="checkbox" id="gRest" checked> Si faltó, dejar el resto por programar</label>
+  <p class="err" id="gErr"></p>
+  <div class="btns"><button type="button" data-close>Cancelar</button><button class="primary">Marcar como llegó</button></div>
+</form></dialog>
+<dialog id="dDel"><form class="dlg" id="fDel">
+  <h3>¿Quitar del calendario?</h3><p id="xS"></p><p class="err" id="xErr"></p>
+  <div class="btns"><button type="button" data-close>Cancelar</button><button class="primary">Quitar</button></div>
+</form></dialog>
+<dialog id="dCfg"><form class="dlg" id="fCfg">
+  <h3>Conexión con Apps Script</h3>
+  <label>URL de la aplicación web (termina en /exec)<input id="cUrl" type="url" required placeholder="https://script.google.com/macros/s/…/exec"></label>
+  <label>Clave (sale al ejecutar setup)<input id="cClave" type="password" required autocomplete="off"></label>
+  <label>Tu nombre (queda en cada cambio)<input id="cUser" required maxlength="60" autocomplete="name"></label>
+  <p class="err" id="cErr"></p>
+  <div class="btns"><button type="button" data-close>Cancelar</button><button class="primary">Guardar y conectar</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js?v=2026-12-28a"></script>
+</body>
+</html>
