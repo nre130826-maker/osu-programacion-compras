@@ -1,6 +1,6 @@
 /* OSU · Programación de compras — VISUALIZACIÓN (GitHub Pages)
  * El cerebro es un Apps Script: aquí solo se muestran los datos y se envían las acciones.
- * No hay datos, enlaces ni claves en este código: la conexión se guarda en cada navegador (⚙). */
+ * No hay datos ni enlaces en este código: la conexión se guarda en cada navegador (⚙). */
 {
 const AREAS = [['', 'Todas'], ['Salas', 'Salas'], ['Colchones', 'Colchones'], ['Base camas y cabeceros', 'Base camas'], ['Espumas', 'Espumas'], ['PTO', 'PTO']];
 const SIT = { pend: ['Por programar', 'info'], parcial: ['Parcial', 'warn'], prog: ['Programada', 'info'], late: ['Atrasada', 'bad'], got: ['Llegó, sin firma', 'warn'], done: ['Entregada', 'ok'], anul: ['Anulada', ''] };
@@ -28,10 +28,10 @@ let ctx = null, busy = false, drag = null;
 
 // ───────── Conexión con el cerebro ─────────
 const ls = { get: (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } } };
-const cfg = { url: ls.get('cp_url'), clave: ls.get('cp_clave'), user: ls.get('cp_user') || ls.get('osu_user') };
+const cfg = { url: ls.get('cp_url'), user: ls.get('cp_user') || ls.get('osu_user') };
 async function api(accion, x = {}, c = cfg) {
   let r; // text/plain evita la verificación previa de CORS, que Apps Script no soporta
-  try { r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...x, accion, clave: c.clave, usuario: c.user }) }); }
+  try { r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...x, accion, usuario: c.user }) }); }
   catch { throw new Error('No se pudo llegar al Apps Script. Revisa tu internet y la URL en ⚙.'); }
   let j; try { j = await r.json(); } catch { throw new Error('La URL no responde como se esperaba. Revisa que la implementación tenga acceso para “Cualquier usuario”.'); }
   if (!j.ok) throw new Error(j.error || 'El Apps Script respondió con un error.');
@@ -46,12 +46,12 @@ function aplicar(d) {
 let turno = 0;
 async function load(quiet) {
   if (busy) return;
-  if (!cfg.url || !cfg.clave) return fail('Falta conectar la página con el Apps Script.');
+  if (!cfg.url) return fail('Falta conectar la página con el Apps Script.');
   if (!quiet) $('conn').textContent = 'Leyendo…';
   const n = ++turno;
   try { const d = await api('datos'); if (n !== turno || (quiet && !quieto())) return; aplicar(d); render(); } catch (e) { if (n === turno) fail(e.message); }
 }
-function fail(t) { $('conn').textContent = S.loaded ? 'Sin actualizar' : 'Sin conexión'; $('noticeT').textContent = t; $('retry').textContent = cfg.url && cfg.clave ? 'Reintentar' : 'Conectar'; $('notice').hidden = false; if (!S.loaded) $('list').innerHTML = '<div class="empty">Aún no se han leído las compras.</div>'; }
+function fail(t) { $('conn').textContent = S.loaded ? 'Sin actualizar' : 'Sin conexión'; $('noticeT').textContent = t; $('retry').textContent = cfg.url ? 'Reintentar' : 'Conectar'; $('notice').hidden = false; if (!S.loaded) $('list').innerHTML = '<div class="empty">Aún no se han leído las compras.</div>'; }
 
 const inArea = (o) => !S.area || o.area === S.area;
 const get = (id) => S.compras.find((o) => o.id === id);
@@ -187,7 +187,7 @@ function irA(key) { const p = part(key); if (!p) return; S.view = 'cal'; S.modo 
 $('tabs').onclick = (e) => { const b = e.target.closest('button'); if (b) { S.area = b.dataset.a; S.sel.clear(); S.lim = 60; render(); } };
 const mover = (n) => { if (S.modo === 'mes') { const d = toD(S.ref.slice(0, 8) + '01'); d.setMonth(d.getMonth() + n); S.ref = iso(d); } else S.ref = addD(monday(S.ref), 7 * n); render(); };
 $('prev').onclick = () => mover(-1); $('next').onclick = () => mover(1); $('hoy').onclick = () => { S.ref = hoy(); render(); };
-$('reload').onclick = () => load(); $('retry').onclick = () => (cfg.url && cfg.clave ? load() : openCfg()); $('btnCfg').onclick = () => openCfg();
+$('reload').onclick = () => load(); $('retry').onclick = () => (cfg.url ? load() : openCfg()); $('btnCfg').onclick = () => openCfg();
 $('vCal').onclick = () => { S.view = 'cal'; render(); }; $('vCtl').onclick = () => { S.view = 'ctl'; S.sit = 'abiertas'; render(); };
 $('kpis').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) { S.view = 'ctl'; S.sit = b.dataset.k; S.lim = 60; render(); } };
 $('seg').onclick = (e) => { const b = e.target.closest('button'); if (b) { S.modo = b.dataset.m; render(); } };
@@ -227,12 +227,12 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('pres').
 // ───────── Arranque ─────────
 const quieto = () => !busy && !drag && !document.querySelector('dialog[open]') && !document.hidden;
 setInterval(() => quieto() && S.loaded && load(true), 5 * 60e3);
-function openCfg() { $('cUrl').value = cfg.url; $('cClave').value = cfg.clave; $('cUser').value = cfg.user; $('cErr').textContent = ''; $('dCfg').showModal(); }
+function openCfg() { $('cUrl').value = cfg.url; $('cUser').value = cfg.user; $('cErr').textContent = ''; $('dCfg').showModal(); }
 $('fCfg').onsubmit = async (e) => {
-  e.preventDefault(); const c = { url: $('cUrl').value.trim(), clave: $('cClave').value.trim(), user: $('cUser').value.trim() };
+  e.preventDefault(); const c = { url: $('cUrl').value.trim(), user: $('cUser').value.trim() };
   if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(c.url)) { $('cErr').textContent = 'La URL debe empezar por https://script.google.com y terminar en /exec.'; return; }
   if (busy) return; busy = true; turno++; document.body.classList.add('busy');
-  try { const d = await api('datos', {}, c); Object.assign(cfg, c); ls.set('cp_url', c.url); ls.set('cp_clave', c.clave); ls.set('cp_user', c.user); aplicar(d); $('dCfg').close(); toast('Conectado'); }
+  try { const d = await api('datos', {}, c); Object.assign(cfg, c); ls.set('cp_url', c.url); ls.set('cp_user', c.user); aplicar(d); $('dCfg').close(); toast('Conectado'); }
   catch (err) { $('cErr').textContent = err.message; }
   finally { busy = false; document.body.classList.remove('busy'); render(); }
 };

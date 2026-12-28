@@ -8,7 +8,7 @@ Calendario para programar las compras de insumos según lo acordado con cada pro
 | Cerebro | Apps Script, proyecto independiente | Lee, aplica las reglas, valida y guarda |
 | Visualización | Este repositorio, con GitHub Pages | Pendientes a la izquierda, calendario a la derecha y tablero de control |
 
-Este repositorio es público: no guardes aquí la clave, la URL del Apps Script ni datos de compras.
+Este repositorio es público: no guardes aquí la URL del Apps Script ni datos de compras. No hay clave: quien tenga esa URL puede ver y programar compras.
 
 ## Reglas
 - **Entregada**: tiene *Firma entregado*. No aparece por programar.
@@ -19,6 +19,6 @@ Este repositorio es público: no guardes aquí la clave, la URL del Apps Script 
 
 ## Poner en marcha
 1. Settings › Pages › Deploy from a branch › `main` / `(root)`.
-2. Abrir la página, entrar a ⚙ y escribir la URL `/exec`, la clave y tu nombre.
+2. Abrir la página, entrar a ⚙ y escribir la URL `/exec` y tu nombre.
 
 Al cambiar `app.js` o `styles.css`, actualiza el `?v=` en `index.html`.
