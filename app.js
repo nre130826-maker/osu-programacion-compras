@@ -3,7 +3,7 @@
  * No hay datos en este código. */
 {
 // Dirección del cerebro (URL /exec del Apps Script). Con ella, todos los computadores se conectan solos.
-const CEREBRO = '';
+const CEREBRO = 'https://script.google.com/macros/s/AKfycbz5-QA-53jS-N2sQxp8H3277DupSCgPadBxqk0V1KI54W5PXYRs90NF1Sr5erJxtKknXA/exec';
 
 const AREAS = [['', 'Todas'], ['Salas', 'Salas'], ['Colchones', 'Colchones'], ['Base camas y cabeceros', 'Base camas'], ['Espumas', 'Espumas'], ['PTO', 'PTO']];
 const SIT = { pend: ['Por programar', 'info'], parcial: ['Parcial', 'warn'], prog: ['Programada', 'info'], late: ['Atrasada', 'bad'], got: ['Llegó, sin firma', 'warn'], done: ['Entregada', 'ok'], anul: ['Anulada', ''] };
